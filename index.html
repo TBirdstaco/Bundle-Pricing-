@@ -509,6 +509,24 @@
   .tc-detail-val { font-family: 'Barlow Condensed', sans-serif; font-size: 22px; font-weight: 800; color: var(--navy); margin-top: 2px; }
 
 
+
+  /* ── ADD-ON INITIALS ── */
+  .addon-row { display: flex; gap: 8px; }
+  .addon-btn { flex: 1; display: flex; align-items: center; gap: 10px; padding: 12px; border: 2px solid #C8D8EC; border-radius: 10px; background: #FAFCFF; cursor: pointer; text-align: left; font-family: 'Barlow', sans-serif; color: var(--muted); touch-action: manipulation; -webkit-appearance: none; appearance: none; }
+  .addon-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .addon-box { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #A9BCD4; background: #fff; flex-shrink: 0; position: relative; }
+  .addon-name { font-family: 'Barlow Condensed', sans-serif; font-size: 17px; font-weight: 700; color: var(--navy); line-height: 1.1; }
+  .addon-price { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .addon-btn.on { border-color: var(--navy); background: var(--light); box-shadow: 0 0 0 2px var(--navy); }
+  .addon-btn.on .addon-box { background: var(--navy); border-color: var(--navy); }
+  .addon-btn.on .addon-box::after { content: ''; position: absolute; left: 6px; top: 2px; width: 5px; height: 10px; border: solid var(--gold); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+  .addon-btn.on .addon-price { color: var(--blue); }
+  .addon-total { font-size: 13px; color: var(--muted); margin-top: 8px; padding-left: 2px; min-height: 18px; }
+  .addon-total.has { color: var(--blue); font-weight: 600; }
+  .addon-line td { font-size: 12px !important; color: var(--muted); font-family: 'Barlow', sans-serif !important; font-weight: 600 !important; padding-top: 4px !important; padding-bottom: 6px !important; }
+  .addon-line td:first-child { padding-left: 22px !important; }
+  .addon-note { display: block; font-weight: 500; font-size: 11px; color: var(--blue); margin-top: 2px; }
+
   /* ── CUSTOMER COMPARISON ── */
   .compare-outer { background: var(--white); border: 2px solid var(--navy); border-radius: 12px; overflow: hidden; margin-top: 12px; }
   .compare-head { background: var(--navy); padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -619,6 +637,27 @@
         <span class="sqft-unit">sq ft</span>
       </div>
       <div class="sqft-band" id="sqft-band">Enter the home's total square footage</div>
+    </div>
+  </div>
+
+  <!-- ADD-ON INITIALS -->
+  <div class="card">
+    <div class="card-head">
+      <div class="step-num">+</div>
+      <div class="card-head-label">Add-On Initial Treatments</div>
+    </div>
+    <div class="card-body">
+      <div class="addon-row" id="addon-btns">
+        <button class="addon-btn" data-key="rodent" aria-pressed="false" onclick="toggleAddon(this)">
+          <span class="addon-box"></span>
+          <span><span class="addon-name">Rodents</span><br><span class="addon-price">+$351 initial</span></span>
+        </button>
+        <button class="addon-btn" data-key="roach" aria-pressed="false" onclick="toggleAddon(this)">
+          <span class="addon-box"></span>
+          <span><span class="addon-name">German Roaches</span><br><span class="addon-price">+$351 initial</span></span>
+        </button>
+      </div>
+      <div class="addon-total" id="addon-total">Tap any that apply. Adds to the initial on every plan.</div>
     </div>
   </div>
 
@@ -1011,8 +1050,11 @@ function setTier(el) {
 }
 function render() {
   const d = planData[prop][tier];
-  let initial = d.initialBySqft ? (sqftVal ? fmt(getCompleteInitial(sqftVal)) : "—") : fmt(d.initial);
-  document.getElementById("out-initial").textContent = initial;
+  const base = d.initialBySqft ? (sqftVal ? getCompleteInitial(sqftVal) : null) : d.initial;
+  const extra = addonTotal();
+  document.getElementById("out-initial").textContent = base === null ? "—" : fmt(base + extra);
+  const sub = document.getElementById("out-initial").closest(".metric").querySelector(".metric-sub");
+  sub.textContent = extra && base !== null ? "$" + fmt(base) + " plan + $" + fmt(addonShown()) + " add-ons" : "Due at first service";
   document.getElementById("out-monthly").textContent = fmt(d.monthly);
   document.getElementById("out-inclusions").textContent = d.inclusions;
 }
@@ -1087,6 +1129,26 @@ function renderJump() {
     </div>`;
 }
 
+
+const addonInfo = { rodent: { label: "Rodent initial treatment", price: 351 }, roach: { label: "German roach initial treatment", price: 351 } };
+const addons = { rodent: false, roach: false };
+const BOTH_ADDONS_PRICE = 701; // both clicked: makes initials land on even numbers
+const BOTH_ADDONS_SHOWN = 700; // what staff/customers see for both
+function addonShown() { return (addons.rodent && addons.roach) ? BOTH_ADDONS_SHOWN : addonTotal(); }
+function addonTotal() {
+  if (addons.rodent && addons.roach) return BOTH_ADDONS_PRICE;
+  return Object.keys(addons).reduce((t,k) => t + (addons[k] ? addonInfo[k].price : 0), 0);
+}
+function toggleAddon(el) {
+  const k = el.dataset.key;
+  addons[k] = !addons[k];
+  el.classList.toggle("on", addons[k]);
+  el.setAttribute("aria-pressed", addons[k]);
+  const t = addonTotal(), n = document.getElementById("addon-total");
+  n.textContent = t ? "Adding $" + fmt(addonShown()) + " to the initial on every plan" : "Tap any that apply. Adds to the initial on every plan.";
+  n.className = "addon-total" + (t ? " has" : "");
+  render(); renderCompare();
+}
 const compareFeatures = [
   { section: "Pest protection" },
   { label: "Quarterly exterior pest treatments", tiers: [1,1,1] },
@@ -1105,7 +1167,8 @@ const compareFeatures = [
   { label: "Retreatment coverage", tiers: [0,0,1] },
   { label: "Annual termite inspection", tiers: [0,0,1] }
 ];
-function initialFor(t) { const d = planData.detached[t]; return d.initialBySqft ? getCompleteInitial(sqftVal) : d.initial; }
+function planInitial(t) { const d = planData.detached[t]; return d.initialBySqft ? getCompleteInitial(sqftVal) : d.initial; }
+function initialFor(t) { return planInitial(t) + addonTotal(); }
 function onCmpSqftInput() {
   document.getElementById("sqft-input").value = document.getElementById("cmp-sqft").value;
   onSqftInput();
@@ -1124,12 +1187,17 @@ function renderCompare() {
   const head = `<tr><th></th>${tiers.map((t,i)=>`<th${cls(t)}><div class="plan-name">${names[i]}</div></th>`).join("")}</tr>`;
   const monthly = `<tr class="price-row"><td>Monthly</td>${tiers.map(t=>`<td${cls(t)}><span class="price-big">$${fmt(P[t].monthly)}</span><span class="price-unit">/mo</span></td>`).join("")}</tr>`;
   const initial = `<tr class="price-row"><td>Initial service (one-time)</td>${tiers.map(t=>`<td${cls(t)}><span class="price-small">$${fmt(initialFor(t))}</span></td>`).join("")}</tr>`;
+  const activeAddons = Object.keys(addons).filter(k => addons[k]);
+  const addonLines = activeAddons.length ? `<tr class="addon-line"><td>Plan initial</td>${tiers.map(t=>`<td${cls(t)}>$${fmt(planInitial(t))}</td>`).join("")}</tr>` +
+    (activeAddons.length === 2
+      ? `<tr class="addon-line"><td>Rodent + German roach initial treatments<span class="addon-note">Includes 3 free follow-up visits for each</span></td>${tiers.map(t=>`<td${cls(t)}>+$${fmt(BOTH_ADDONS_SHOWN)}</td>`).join("")}</tr>`
+      : activeAddons.map(k => `<tr class="addon-line"><td>${addonInfo[k].label}<span class="addon-note">Includes 3 free follow-up visits</span></td>${tiers.map(t=>`<td${cls(t)}>+$${fmt(addonInfo[k].price)}</td>`).join("")}</tr>`).join("")) : "";
   const year = `<tr class="price-row year-row"><td>First-year total</td>${tiers.map(t=>`<td${cls(t)}><span class="price-small">$${fmt(initialFor(t) + P[t].monthly*12)}</span></td>`).join("")}</tr>`;
   const rows = compareFeatures.map(f => f.section
     ? `<tr class="section-row"><td colspan="4">${f.section}</td></tr>`
     : `<tr><td>${f.label}</td>${f.tiers.map((v,i)=>`<td${cls(tiers[i])}>${v ? '<span class="check" role="img" aria-label="Included"></span>' : '<span class="dash" aria-label="Not included">—</span>'}</td>`).join("")}</tr>`).join("");
-  body.innerHTML = `<table class="compare-table"><thead>${head}</thead><tbody>${monthly}${initial}${year}${rows}</tbody></table>
-    <div class="compare-foot">Pricing for a ${fmt(sqftVal)} sq ft home (${getSqftBand(sqftVal).label}). First-year total = initial service + 12 monthly payments. Monthly service is auto-billed.</div>`;
+  body.innerHTML = `<table class="compare-table"><thead>${head}</thead><tbody>${monthly}${initial}${addonLines}${year}${rows}</tbody></table>
+    <div class="compare-foot">Pricing for a ${fmt(sqftVal)} sq ft home (${getSqftBand(sqftVal).label}). First-year total = initial service${activeAddons.length ? " (including add-on treatments)" : ""} + 12 monthly payments. Monthly service is auto-billed.</div>`;
   const d = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
   document.getElementById("print-meta").innerHTML = `<strong>Plan comparison</strong><br>${fmt(sqftVal)} sq ft home<br>${d}`;
 }
