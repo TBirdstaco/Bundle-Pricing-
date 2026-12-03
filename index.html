@@ -657,7 +657,7 @@
           <span><span class="addon-name">German Roaches</span><br><span class="addon-price">+$351 initial</span></span>
         </button>
       </div>
-      <div class="addon-total" id="addon-total">Tap any that apply. Adds to the initial on every plan.</div>
+      <div class="addon-total" id="addon-total">Tap any that apply. One $351 charge, even if both are selected.</div>
     </div>
   </div>
 
@@ -1132,12 +1132,10 @@ function renderJump() {
 
 const addonInfo = { rodent: { label: "Rodent initial treatment", price: 351 }, roach: { label: "German roach initial treatment", price: 351 } };
 const addons = { rodent: false, roach: false };
-const BOTH_ADDONS_PRICE = 701; // both clicked: makes initials land on even numbers
-const BOTH_ADDONS_SHOWN = 700; // what staff/customers see for both
-function addonShown() { return (addons.rodent && addons.roach) ? BOTH_ADDONS_SHOWN : addonTotal(); }
+const ADDON_FLAT_PRICE = 351; // one charge whether rodents, roaches, or both (done on the same visits)
+function addonShown() { return addonTotal(); }
 function addonTotal() {
-  if (addons.rodent && addons.roach) return BOTH_ADDONS_PRICE;
-  return Object.keys(addons).reduce((t,k) => t + (addons[k] ? addonInfo[k].price : 0), 0);
+  return (addons.rodent || addons.roach) ? ADDON_FLAT_PRICE : 0;
 }
 function toggleAddon(el) {
   const k = el.dataset.key;
@@ -1145,7 +1143,7 @@ function toggleAddon(el) {
   el.classList.toggle("on", addons[k]);
   el.setAttribute("aria-pressed", addons[k]);
   const t = addonTotal(), n = document.getElementById("addon-total");
-  n.textContent = t ? "Adding $" + fmt(addonShown()) + " to the initial on every plan" : "Tap any that apply. Adds to the initial on every plan.";
+  n.textContent = t ? "Adding $" + fmt(addonShown()) + " to the initial on every plan" : "Tap any that apply. One $351 charge, even if both are selected.";
   n.className = "addon-total" + (t ? " has" : "");
   render(); renderCompare();
 }
@@ -1190,7 +1188,7 @@ function renderCompare() {
   const activeAddons = Object.keys(addons).filter(k => addons[k]);
   const addonLines = activeAddons.length ? `<tr class="addon-line"><td>Plan initial</td>${tiers.map(t=>`<td${cls(t)}>$${fmt(planInitial(t))}</td>`).join("")}</tr>` +
     (activeAddons.length === 2
-      ? `<tr class="addon-line"><td>Rodent + German roach initial treatments<span class="addon-note">Includes 3 free follow-up visits for each</span></td>${tiers.map(t=>`<td${cls(t)}>+$${fmt(BOTH_ADDONS_SHOWN)}</td>`).join("")}</tr>`
+      ? `<tr class="addon-line"><td>Rodent + German roach initial treatments<span class="addon-note">Includes 3 free follow-up visits</span></td>${tiers.map(t=>`<td${cls(t)}>+$${fmt(ADDON_FLAT_PRICE)}</td>`).join("")}</tr>`
       : activeAddons.map(k => `<tr class="addon-line"><td>${addonInfo[k].label}<span class="addon-note">Includes 3 free follow-up visits</span></td>${tiers.map(t=>`<td${cls(t)}>+$${fmt(addonInfo[k].price)}</td>`).join("")}</tr>`).join("")) : "";
   const year = `<tr class="price-row year-row"><td>First-year total</td>${tiers.map(t=>`<td${cls(t)}><span class="price-small">$${fmt(initialFor(t) + P[t].monthly*12)}</span></td>`).join("")}</tr>`;
   const rows = compareFeatures.map(f => f.section
