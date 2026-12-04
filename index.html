@@ -544,6 +544,28 @@
   .handoff-sub { font-size: 12px; font-weight: 700; color: var(--good); margin: 10px 0 6px; }
   .pop-tag { display: inline-block; background: var(--gold); color: var(--navy); font-family: 'Barlow', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 0.3px; padding: 2px 7px; border-radius: 10px; margin-bottom: 4px; white-space: nowrap; }
 
+
+  /* ── LIVE QUOTE IN CALL GUIDE ── */
+  .q-card { background: var(--white); border: 2px solid var(--navy); border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
+  .q-head { background: var(--navy); color: #fff; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .q-title { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; }
+  .q-sub { font-size: 11px; color: rgba(255,255,255,0.6); }
+  .q-edit { background: var(--gold); color: var(--navy); border: none; border-radius: 6px; padding: 7px 10px; font-family: 'Barlow Condensed', sans-serif; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+  .q-body { padding: 12px 14px; }
+  .q-meta { font-size: 13px; color: var(--muted); margin-bottom: 10px; line-height: 1.5; }
+  .q-meta strong { color: var(--navy); }
+  .q-warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: #5a3d10; border-radius: 8px; padding: 8px 10px; font-size: 12px; margin-bottom: 10px; }
+  .q-plans { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid #C8D8EC; border-radius: 8px; overflow: hidden; }
+  .q-plan { padding: 9px 6px; text-align: center; border-left: 1px solid #C8D8EC; }
+  .q-plan:first-child { border-left: none; }
+  .q-plan.sel { background: #FFF8E1; box-shadow: inset 0 3px 0 var(--gold); }
+  .q-plan-name { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 14px; color: var(--navy); text-transform: uppercase; }
+  .q-plan-start { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 20px; color: var(--navy); line-height: 1.1; margin-top: 2px; }
+  .q-plan-mo { font-size: 12px; color: var(--blue); font-weight: 600; }
+  .q-plan-lbl { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+  .q-note { font-size: 11px; color: var(--muted); margin-top: 8px; }
+  .live { background: #FFF3CC; border-bottom: 2px solid var(--gold); padding: 0 2px; border-radius: 2px; font-style: normal; font-weight: 700; color: var(--navy); white-space: nowrap; }
+
   /* ── CALL GUIDE TAB ── */
   .g-card { background: var(--white); border: 1px solid #C8D8EC; border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
   .g-head { background: var(--blue); color: #fff; font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; padding: 10px 14px; }
@@ -640,8 +662,8 @@
 <div class="tab-wrap" style="background:var(--navy)">
   <div class="tab-bar">
     <button class="tab-btn active" data-tab="plans" onclick="setTab(this)">Residential Plans</button>
-    <button class="tab-btn" data-tab="trelona" onclick="setTab(this)">Annuals to Trelona Conversion</button>
     <button class="tab-btn" data-tab="guide" onclick="setTab(this)">Call Guide</button>
+    <button class="tab-btn" data-tab="trelona" onclick="setTab(this)">Annuals to Trelona Conversion</button>
   </div>
 </div>
 
@@ -875,17 +897,25 @@
 <!-- ══ CALL GUIDE TAB (from the CSR Guide) ══ -->
 <div class="tab-panel" id="tab-guide">
 
+  <div class="q-card">
+    <div class="q-head">
+      <div><div class="q-title">This call's quote</div><div class="q-sub">Pulled from Residential Plans</div></div>
+      <button class="q-edit" onclick="setTab(document.querySelector('.tab-btn[data-tab=plans]'))">Edit quote</button>
+    </div>
+    <div class="q-body" id="q-body"></div>
+  </div>
+
   <div class="g-card">
     <div class="g-head">The call, step by step</div>
     <div class="g-body">
-      <p>Follow these steps on every residential call. Use the plan scripts from Section 2 at step 3.</p>
-      <div class="g-step"><div class="g-step-name">Greet</div><div class="g-step-do">Answer and find out what they need</div><div class="g-say">Thank you for calling Getem Services, this is [name]. How can I help you today?</div></div><div class="g-step"><div class="g-step-name">Ask</div><div class="g-step-do">Ask these while getting their name, phone, and address, before recommending anything</div><div class="g-say">What is the square footage of your home?</div><div class="g-say">What are you seeing: bugs, rodents, or anything with termites or wood damage?</div><div class="g-say">Has the home ever had termite treatment?</div></div><div class="g-step"><div class="g-step-name">1. Introduce the plans</div><div class="g-step-do">Name all three</div><div class="g-say">Most homeowners choose one of our protection plans: Complete, Advanced, or Essential.</div></div><div class="g-step"><div class="g-step-name">2. Recommend from the top</div><div class="g-step-do">Start with Complete. Step down only if it isn't a fit (guide below)</div><div class="g-say">Based on what you're describing, I'd recommend our Complete Plan.</div></div><div class="g-step"><div class="g-step-name">3. Explain simply</div><div class="g-step-do">Read the plan script from Section 2</div><div class="g-say" style="font-style:normal">Use the one-liner if they want it short</div></div><div class="g-step"><div class="g-step-name">4. Give the price</div><div class="g-step-do">Say it once, clearly, then stop talking</div><div class="g-say">For your home, the [plan] is [start-up price] to get started, then [monthly price] a month.</div></div><div class="g-step"><div class="g-step-name">5. Schedule</div><div class="g-step-do">Offer two specific times</div><div class="g-say">I have openings on [day] and [day]. Which works better for you?</div></div>
+      <p>Follow these steps on every residential call. Use the plan scripts from Section 2 at step 2.</p>
+      <div class="g-step"><div class="g-step-name">Greet</div><div class="g-step-do">Answer and find out what they need</div><div class="g-say">Thank you for calling Getem Services, this is [name]. How can I help you today?</div></div><div class="g-step"><div class="g-step-name">Ask</div><div class="g-step-do">Ask these while getting their name, phone, and address, before recommending anything</div><div class="g-say">What is the square footage of your home?</div><div class="g-say">What are you seeing: bugs, rodents, or anything with termites or wood damage?</div><div class="g-say">Has the home ever had termite treatment?</div></div><div class="g-step"><div class="g-step-name">1. Recommend from the top</div><div class="g-step-do">Start with Complete. Step down only if it isn't a fit (guide below)</div><div class="g-say">Based on what you're describing, I'd recommend our Complete Plan.</div></div><div class="g-step"><div class="g-step-name">2. Explain simply</div><div class="g-step-do">Read the plan script from Section 2</div><div class="g-say" style="font-style:normal">Use the one-liner if they want it short</div><div class="g-say" id="g-oneliner"></div></div><div class="g-step"><div class="g-step-name">3. Give the price</div><div class="g-step-do">Say it once, clearly, then stop talking</div><div class="g-say" id="g-price-say">For your home, the [plan] is [start-up price] to get started, then [monthly price] a month.</div></div><div class="g-step"><div class="g-step-name">4. Schedule</div><div class="g-step-do">Offer two specific times</div><div class="g-say">I have openings on [day] and [day]. Which works better for you?</div></div>
     </div>
   </div>
 
   <div class="g-card">
     <div class="g-head">How to present the plans: top down</div>
-    <div class="g-body"><div class="g-step"><div class="g-step-name" style="font-size:14px">If the customer says: Termites, wood damage, swarmers, or past termite treatment</div><div>Present Complete. Don't step down; explain why active protection matters</div></div><div class="g-step"><div class="g-step-name" style="font-size:14px">If the customer says: Bugs, spiders, or rodents, and no termite history</div><div>Present Complete first. If it isn't a fit, step down to Advanced</div></div><div class="g-step"><div class="g-step-name" style="font-size:14px">If the customer says: Price is the top concern</div><div>Present Complete, then Advanced. Offer Essential last, as our basic plan</div></div></div>
+    <div class="g-body"><div class="g-step"><div class="g-step-name" style="font-size:14px">If the customer says: Termites, wood damage, swarmers, or past termite treatment</div><div>Present Complete. Don't step down; explain why active protection matters</div></div><div class="g-step"><div class="g-step-name" style="font-size:14px">If the customer says: Bugs, spiders, or rodents, and no termite history</div><div>Present Complete first. If it isn't a fit, step down to Advanced</div><div class="g-say" style="font-style:normal" data-live="stepdown1"></div></div><div class="g-step"><div class="g-step-name" style="font-size:14px">If the customer says: Price is the top concern</div><div>Present Complete, then Advanced. Offer Essential last, as our basic plan</div><div class="g-say" style="font-style:normal" data-live="stepdown2"></div></div></div>
   </div>
 
   <div class="g-card">
@@ -939,7 +969,7 @@
     <div class="g-head">Objection handling</div>
     <div class="g-body">
       <p>Use the same pattern every time: acknowledge, answer in one or two sentences, then go back to scheduling. Tap an objection to see the response.</p>
-      <details class="g-obj"><summary>"That's more than I wanted to spend."</summary><div class="g-say">I understand. Our Advanced Plan is $299 to start and $62 a month, and it still includes termite monitoring. If you want to keep it simple, our basic plan, Essential, is $199 to start and $52 a month. You can upgrade anytime.</div></details><details class="g-obj"><summary>"I just want a one-time spray."</summary><div class="g-say">I understand. A one-time treatment only covers that one visit, so if pests come back, you'd be paying again. With a plan, we keep a protective barrier around your home all year, and if pests show up between visits, we come back at no extra charge.</div><div style="font-size:12px;color:var(--muted);margin:-6px 0 4px">If they still want a one-time treatment:</div><div class="g-say">No problem, I can set that up for you. A one-time treatment is [one-time price].</div></details><details class="g-obj"><summary>"I don't have termites, why would I need that?"</summary><div class="g-say">That's exactly what monitoring is for. Advanced catches termites early, before there's damage. Termite damage usually isn't covered by homeowners insurance.</div></details><details class="g-obj"><summary>"Isn't monitoring the same as baiting?"</summary><div class="g-say">Good question, they're different. Monitoring watches for termites. Complete uses an active bait system that eliminates them.</div></details><details class="g-obj"><summary>"Why is Complete priced by square footage?"</summary><div class="g-say">The active termite system goes around the whole home, so the price depends on the size of the house.</div></details><details class="g-obj"><summary>"Can I just add mosquito (or roach) service to my plan?"</summary><div class="g-say">Those are separate services. I can quote and schedule it alongside your plan.</div></details><details class="g-obj"><summary>"I need to talk to my spouse."</summary><div class="g-say">Of course. Can I hold a time for you while you talk it over? I'll send you the plan comparison so you both have it.</div></details><details class="g-obj"><summary>"I'm getting other quotes."</summary><div class="g-say">That makes sense. When you compare, check whether termite monitoring and free service calls are included; ours are.</div></details><details class="g-obj"><summary>"What happened to my old service?" (existing customer)</summary><div class="g-say">We've simplified everything into three plans. Let me tell you which one matches what you have now and what changes.</div></details>
+      <details class="g-obj"><summary>"That's more than I wanted to spend."</summary><div class="g-say" id="g-obj-price">I understand. Our Advanced Plan is $299 to start and $62 a month, and it still includes termite monitoring. If you want to keep it simple, our basic plan, Essential, is $199 to start and $52 a month. You can upgrade anytime.</div></details><details class="g-obj"><summary>"I just want a one-time spray."</summary><div class="g-say">I understand. A one-time treatment only covers that one visit, so if pests come back, you'd be paying again. With a plan, we keep a protective barrier around your home all year, and if pests show up between visits, we come back at no extra charge.</div><div style="font-size:12px;color:var(--muted);margin:-6px 0 4px">If they still want a one-time treatment:</div><div class="g-say">No problem, I can set that up for you. A one-time treatment is [one-time price].</div></details><details class="g-obj"><summary>"I don't have termites, why would I need that?"</summary><div class="g-say">That's exactly what monitoring is for. Advanced catches termites early, before there's damage. Termite damage usually isn't covered by homeowners insurance.</div></details><details class="g-obj"><summary>"Isn't monitoring the same as baiting?"</summary><div class="g-say">Good question, they're different. Monitoring watches for termites. Complete uses an active bait system that eliminates them.</div></details><details class="g-obj"><summary>"Why is Complete priced by square footage?"</summary><div class="g-say">The active termite system goes around the whole home, so the price depends on the size of the house.</div><div class="g-say" style="font-style:normal" data-live="sqftobj"></div></details><details class="g-obj"><summary>"Can I just add mosquito (or roach) service to my plan?"</summary><div class="g-say">Those are separate services. I can quote and schedule it alongside your plan.</div></details><details class="g-obj"><summary>"I need to talk to my spouse."</summary><div class="g-say">Of course. Can I hold a time for you while you talk it over? I'll send you the plan comparison so you both have it.</div></details><details class="g-obj"><summary>"I'm getting other quotes."</summary><div class="g-say">That makes sense. When you compare, check whether termite monitoring and free service calls are included; ours are.</div></details><details class="g-obj"><summary>"What happened to my old service?" (existing customer)</summary><div class="g-say">We've simplified everything into three plans. Let me tell you which one matches what you have now and what changes.</div></details>
     </div>
   </div>
 
@@ -1169,6 +1199,7 @@ function render() {
   sub.textContent = extra && base !== null ? "$" + fmt(base) + " plan + $" + fmt(addonShown()) + " add-ons" : "Due at first service";
   document.getElementById("out-monthly").textContent = fmt(d.monthly);
   document.getElementById("out-inclusions").textContent = d.inclusions;
+  if (typeof renderGuide === "function") renderGuide();
 }
 function getUpgradeCost(from, to) {
   if (from==="essential"&&to==="advanced") return { cost:100 };
@@ -1330,7 +1361,42 @@ function renderCompare() {
   const d = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
   document.getElementById("print-meta").innerHTML = `<strong>Plan comparison</strong><br>${fmt(sqftVal)} sq ft home<br>${d}`;
 }
-render(); renderSell(); renderJump(); renderTrelona(); renderCompare();
+
+// ── Live quote for the Call Guide ──
+const planNames = { complete: "Complete", advanced: "Advanced", essential: "Essential" };
+function quoteFor(t) {
+  const d = planData.detached[t];
+  const base = d.initialBySqft ? (sqftVal ? getCompleteInitial(sqftVal) : null) : d.initial;
+  return { base, start: base === null ? null : base + addonTotal(), monthly: d.monthly };
+}
+const L = v => `<span class="live">${v}</span>`;
+const money = v => v === null ? "[start-up price]" : "$" + fmt(v);
+function renderGuide() {
+  const body = document.getElementById("q-body");
+  if (!body) return;
+  const q = quoteFor(tier);
+  const addOnList = [addons.rodent && "rodents", addons.roach && "German roaches"].filter(Boolean);
+  const meta = `Plan selected: <strong>${planNames[tier]}</strong> &nbsp;|&nbsp; Home: <strong>${sqftVal ? fmt(sqftVal) + " sq ft (" + getSqftBand(sqftVal).label + ")" : "sq ft not entered"}</strong>` +
+    (addOnList.length ? `<br>Add-on: <strong>${addOnList.join(" + ")}</strong>, +$${fmt(addonTotal())} on the start-up (includes 3 free follow-up visits)` : "");
+  const warn = !sqftVal ? `<div class="q-warn">Enter the square footage on Residential Plans to get the Complete start-up price.</div>` : "";
+  const cells = ["complete","advanced","essential"].map(t => {
+    const x = quoteFor(t);
+    return `<div class="q-plan${t === tier ? " sel" : ""}"><div class="q-plan-name">${planNames[t]}</div><div class="q-plan-lbl">Start-up</div><div class="q-plan-start">${x.start === null ? "—" : "$" + fmt(x.start)}</div><div class="q-plan-mo">$${x.monthly}/mo</div></div>`;
+  }).join("");
+  body.innerHTML = `<div class="q-meta">${meta}</div>${warn}<div class="q-plans">${cells}</div><div class="q-note">Highlighted numbers in the scripts below come from this quote. Tap Edit quote to change it.</div>`;
+
+  document.getElementById("g-oneliner").innerHTML = `${planNames[tier]}: ${sellScripts[tier].oneLiner}`;
+  document.getElementById("g-price-say").innerHTML = `For your home, the ${L(planNames[tier] + " Plan")} is ${L(money(q.start))} to get started, then ${L("$" + q.monthly)} a month.`;
+
+  const A = quoteFor("advanced"), E = quoteFor("essential"), C = quoteFor("complete");
+  document.querySelector('[data-live="stepdown1"]').innerHTML = `Complete ${L(money(C.start))} + ${L("$" + C.monthly + "/mo")} → Advanced ${L(money(A.start))} + ${L("$" + A.monthly + "/mo")}`;
+  document.querySelector('[data-live="stepdown2"]').innerHTML = `Complete ${L(money(C.start))} → Advanced ${L(money(A.start))} → Essential ${L(money(E.start))}`;
+  document.getElementById("g-obj-price").innerHTML = `I understand. Our Advanced Plan is ${L(money(A.start))} to start and ${L("$" + A.monthly)} a month, and it still includes termite monitoring. If you want to keep it simple, our basic plan, Essential, is ${L(money(E.start))} to start and ${L("$" + E.monthly)} a month. You can upgrade anytime.`;
+  document.querySelector('[data-live="sqftobj"]').innerHTML = sqftVal
+    ? `This home: ${L(fmt(sqftVal) + " sq ft")} → Complete start-up ${L("$" + fmt(getCompleteInitial(sqftVal)))}`
+    : `Enter sq ft on Residential Plans to show this home's Complete price.`;
+}
+render(); renderSell(); renderJump(); renderTrelona(); renderCompare(); renderGuide();
 </script>
 </body>
 </html>
